@@ -1,0 +1,1047 @@
+{
+	"info": {
+		"_postman_id": "bidr-api-collection",
+		"name": "bidr API Collection",
+		"description": "Complete API collection for bidr auction platform. Use Bearer token authentication for mobile apps.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Session APIs",
+					"item": [
+						{
+							"name": "Sign Up",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "apikey",
+										"value": "{{supabase_anon_key}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\",\n  \"data\": {\n    \"name\": \"John Doe\",\n    \"user_role\": \"bidder\",\n    \"pending_referral_code\": \"ABC123\"\n  }\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{supabase_url}}/auth/v1/signup",
+									"host": ["{{supabase_url}}"],
+									"path": ["auth", "v1", "signup"]
+								},
+								"description": "Create a new user account. Returns user and session. user_role can be 'bidder' or 'seller'. pending_referral_code is optional."
+							}
+						},
+						{
+							"name": "Sign In (Login)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "apikey",
+										"value": "{{supabase_anon_key}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{supabase_url}}/auth/v1/token?grant_type=password",
+									"host": ["{{supabase_url}}"],
+									"path": ["auth", "v1", "token"],
+									"query": [
+										{
+											"key": "grant_type",
+											"value": "password",
+											"description": "Must be 'password' for login"
+										}
+									]
+								},
+								"description": "Sign in with email and password. Returns access_token and refresh_token. Save access_token for subsequent API calls."
+							}
+						},
+						{
+							"name": "Forgot Password",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "apikey",
+										"value": "{{supabase_anon_key}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"user@example.com\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{supabase_url}}/auth/v1/recover",
+									"host": ["{{supabase_url}}"],
+									"path": ["auth", "v1", "recover"]
+								},
+								"description": "Send password reset email to user. User will receive email with reset link."
+							}
+						},
+						{
+							"name": "Reset Password",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "apikey",
+										"value": "{{supabase_anon_key}}",
+										"type": "text"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{reset_token}}",
+										"type": "text",
+										"description": "Token from password reset email link"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"password\": \"newpassword123\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{supabase_url}}/auth/v1/user",
+									"host": ["{{supabase_url}}"],
+									"path": ["auth", "v1", "user"]
+								},
+								"description": "Reset password using token from reset email. Token is in the Authorization header (Bearer token from email link)."
+							}
+						},
+						{
+							"name": "Refresh Token",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "apikey",
+										"value": "{{supabase_anon_key}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{supabase_url}}/auth/v1/token?grant_type=refresh_token",
+									"host": ["{{supabase_url}}"],
+									"path": ["auth", "v1", "token"],
+									"query": [
+										{
+											"key": "grant_type",
+											"value": "refresh_token",
+											"description": "Must be 'refresh_token'"
+										}
+									]
+								},
+								"description": "Refresh access token using refresh_token. Returns new access_token and refresh_token."
+							}
+						},
+						{
+							"name": "Get Current User",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}",
+										"type": "text"
+									},
+									{
+										"key": "apikey",
+										"value": "{{supabase_anon_key}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{supabase_url}}/auth/v1/user",
+									"host": ["{{supabase_url}}"],
+									"path": ["auth", "v1", "user"]
+								},
+								"description": "Get current authenticated user information. Requires valid access_token."
+							}
+						},
+						{
+							"name": "Sign Out",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}",
+										"type": "text"
+									},
+									{
+										"key": "apikey",
+										"value": "{{supabase_anon_key}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{supabase_url}}/auth/v1/logout",
+									"host": ["{{supabase_url}}"],
+									"path": ["auth", "v1", "logout"]
+								},
+								"description": "Sign out current user. Invalidates the session."
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Current User Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/profile",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "profile"]
+						},
+						"description": "Get the current authenticated user's profile information from bidr database"
+					}
+				}
+			]
+		},
+		{
+			"name": "Auctions",
+			"item": [
+				{
+					"name": "List Auctions",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/auctions?status=active&limit=50",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auctions"],
+							"query": [
+								{
+									"key": "status",
+									"value": "active",
+									"description": "Filter by status: active, ended, completed, all"
+								},
+								{
+									"key": "seller_id",
+									"value": "",
+									"description": "Filter by seller ID",
+									"disabled": true
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Number of results"
+								},
+								{
+									"key": "offset",
+									"value": "0",
+									"description": "Pagination offset",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get list of auctions. Public endpoint - no auth required."
+					}
+				},
+				{
+					"name": "Get Single Auction",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/auctions/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auctions", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "auction-uuid",
+									"description": "Auction ID"
+								}
+							]
+						},
+						"description": "Get details of a single auction"
+					}
+				},
+				{
+					"name": "Create Auction",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Vintage Watch\",\n  \"description\": \"Beautiful vintage watch in excellent condition\",\n  \"starting_price\": 100.00,\n  \"reserve_price\": 150.00,\n  \"end_time\": \"2024-12-31T23:59:59Z\",\n  \"category\": \"Electronics\",\n  \"images\": [\n    \"https://example.com/image1.jpg\",\n    \"https://example.com/image2.jpg\"\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auctions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auctions"]
+						},
+						"description": "Create a new auction. Requires seller authentication."
+					}
+				},
+				{
+					"name": "Complete Auction",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auctions/:id/complete",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auctions", ":id", "complete"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "auction-uuid",
+									"description": "Auction ID"
+								}
+							]
+						},
+						"description": "Manually complete an auction. Requires seller authentication."
+					}
+				}
+			]
+		},
+		{
+			"name": "Bids",
+			"item": [
+				{
+					"name": "List Bids",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/bids?auction_id=&user_id=",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bids"],
+							"query": [
+								{
+									"key": "auction_id",
+									"value": "",
+									"description": "Filter by auction ID",
+									"disabled": true
+								},
+								{
+									"key": "user_id",
+									"value": "",
+									"description": "Filter by user ID (bidder)",
+									"disabled": true
+								},
+								{
+									"key": "status",
+									"value": "",
+									"description": "Filter by bid status",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get list of bids. Requires authentication."
+					}
+				},
+				{
+					"name": "Place Bid",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"auction_id\": \"auction-uuid\",\n  \"amount\": 40.00,\n  \"payment_method\": \"card\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/bids",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bids"]
+						},
+						"description": "Place a new bid on an auction. Requires bidder authentication. payment_method can be 'card' or 'bidcoin'."
+					}
+				}
+			]
+		},
+		{
+			"name": "Raffles",
+			"item": [
+				{
+					"name": "List Raffles",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/raffles?status=active",
+							"host": ["{{base_url}}"],
+							"path": ["api", "raffles"],
+							"query": [
+								{
+									"key": "status",
+									"value": "active",
+									"description": "Filter by status: active, ended, completed"
+								}
+							]
+						},
+						"description": "Get list of raffles. Public endpoint."
+					}
+				},
+				{
+					"name": "Get Single Raffle",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/raffles/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "raffles", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "raffle-uuid",
+									"description": "Raffle ID"
+								}
+							]
+						},
+						"description": "Get details of a single raffle"
+					}
+				},
+				{
+					"name": "Purchase Raffle Tickets",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"quantity\": 5,\n  \"useBidcoins\": false\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/raffles/:id/purchase",
+							"host": ["{{base_url}}"],
+							"path": ["api", "raffles", ":id", "purchase"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "raffle-uuid",
+									"description": "Raffle ID"
+								}
+							]
+						},
+						"description": "Purchase raffle tickets. Requires authentication."
+					}
+				},
+				{
+					"name": "Get Raffle Entries",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/raffles/:id/entries",
+							"host": ["{{base_url}}"],
+							"path": ["api", "raffles", ":id", "entries"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "raffle-uuid",
+									"description": "Raffle ID"
+								}
+							]
+						},
+						"description": "Get raffle entries for current user. Requires authentication."
+					}
+				}
+			]
+		},
+		{
+			"name": "BidCoins",
+			"item": [
+				{
+					"name": "Get BidCoin Balance",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/bidcoins/me",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bidcoins", "me"]
+						},
+						"description": "Get current BidCoin balance and recent transactions. Requires authentication."
+					}
+				},
+				{
+					"name": "Get BidCoin History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/bidcoins/history?limit=50&offset=0",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bidcoins", "history"],
+							"query": [
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Number of results"
+								},
+								{
+									"key": "offset",
+									"value": "0",
+									"description": "Pagination offset"
+								}
+							]
+						},
+						"description": "Get BidCoin transaction history. Requires authentication."
+					}
+				},
+				{
+					"name": "Earn BidCoins",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"amount\": 10.00,\n  \"reason\": \"signup_bonus\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/bidcoins/earn",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bidcoins", "earn"]
+						},
+						"description": "Earn BidCoins (typically used by system, not directly by users). Requires authentication."
+					}
+				},
+				{
+					"name": "Spend BidCoins",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"amount\": 5.00,\n  \"reason\": \"bid\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/bidcoins/spend",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bidcoins", "spend"]
+						},
+						"description": "Spend BidCoins. Requires authentication."
+					}
+				}
+			]
+		},
+		{
+			"name": "Payments",
+			"item": [
+				{
+					"name": "Get Payment Methods",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/payment-methods",
+							"host": ["{{base_url}}"],
+							"path": ["api", "payment-methods"]
+						},
+						"description": "Get saved payment methods for current user. Requires authentication."
+					}
+				},
+				{
+					"name": "Add Payment Method",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"paymentMethodId\": \"pm_xxx\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/payment-methods",
+							"host": ["{{base_url}}"],
+							"path": ["api", "payment-methods"]
+						},
+						"description": "Add a new payment method. Requires authentication."
+					}
+				},
+				{
+					"name": "Get Payment History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/payments/history",
+							"host": ["{{base_url}}"],
+							"path": ["api", "payments", "history"]
+						},
+						"description": "Get payment transaction history. Requires authentication."
+					}
+				},
+				{
+					"name": "Process Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"paymentIntentId\": \"pi_xxx\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/payments/process",
+							"host": ["{{base_url}}"],
+							"path": ["api", "payments", "process"]
+						},
+						"description": "Process a payment. Requires authentication."
+					}
+				},
+				{
+					"name": "Confirm Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"paymentIntentId\": \"pi_xxx\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/payments/confirm",
+							"host": ["{{base_url}}"],
+							"path": ["api", "payments", "confirm"]
+						},
+						"description": "Confirm a payment. Requires authentication."
+					}
+				},
+				{
+					"name": "Refund Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"paymentIntentId\": \"pi_xxx\",\n  \"amount\": 10.00\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/payments/refund",
+							"host": ["{{base_url}}"],
+							"path": ["api", "payments", "refund"]
+						},
+						"description": "Refund a payment (full or partial). Requires authentication."
+					}
+				},
+				{
+					"name": "Verify Payment",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/payments/verify?paymentIntentId=pi_xxx",
+							"host": ["{{base_url}}"],
+							"path": ["api", "payments", "verify"],
+							"query": [
+								{
+									"key": "paymentIntentId",
+									"value": "pi_xxx",
+									"description": "Stripe PaymentIntent ID"
+								}
+							]
+						},
+						"description": "Verify payment details including platform fees. Requires authentication."
+					}
+				}
+			]
+		},
+		{
+			"name": "Seller",
+			"item": [
+				{
+					"name": "Get Seller Analytics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/seller/analytics",
+							"host": ["{{base_url}}"],
+							"path": ["api", "seller", "analytics"]
+						},
+						"description": "Get seller analytics and statistics. Requires seller authentication."
+					}
+				},
+				{
+					"name": "Get Seller Payouts",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/seller/payouts",
+							"host": ["{{base_url}}"],
+							"path": ["api", "seller", "payouts"]
+						},
+						"description": "Get payout summary and history. Requires seller authentication."
+					}
+				},
+				{
+					"name": "Request Payout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/seller/payouts",
+							"host": ["{{base_url}}"],
+							"path": ["api", "seller", "payouts"]
+						},
+						"description": "Request a payout. Requires seller authentication."
+					}
+				},
+				{
+					"name": "Connect Stripe Account",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/stripe-connect",
+							"host": ["{{base_url}}"],
+							"path": ["api", "stripe-connect"]
+						},
+						"description": "Initiate Stripe Connect onboarding. Returns onboarding URL. Requires seller authentication."
+					}
+				},
+				{
+					"name": "Get Stripe Connect Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/stripe-connect",
+							"host": ["{{base_url}}"],
+							"path": ["api", "stripe-connect"]
+						},
+						"description": "Get Stripe Connect account status. Requires seller authentication."
+					}
+				}
+			]
+		},
+		{
+			"name": "Referrals",
+			"item": [
+				{
+					"name": "Get Referral Info",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/referrals/me",
+							"host": ["{{base_url}}"],
+							"path": ["api", "referrals", "me"]
+						},
+						"description": "Get current user's referral code and stats. Requires authentication."
+					}
+				},
+				{
+					"name": "Get Referral History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/referrals/history",
+							"host": ["{{base_url}}"],
+							"path": ["api", "referrals", "history"]
+						},
+						"description": "Get referral transaction history. Requires authentication."
+					}
+				},
+				{
+					"name": "Claim Referral Bonus",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"referral_code\": \"ABC123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/referrals/claim",
+							"host": ["{{base_url}}"],
+							"path": ["api", "referrals", "claim"]
+						},
+						"description": "Claim referral bonus using a referral code. Requires authentication."
+					}
+				}
+			]
+		},
+		{
+			"name": "Profile",
+			"item": [
+				{
+					"name": "Upload Profile Picture",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "image",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/profile/upload-picture",
+							"host": ["{{base_url}}"],
+							"path": ["api", "profile", "upload-picture"]
+						},
+						"description": "Upload profile picture. Requires authentication. Use multipart/form-data."
+					}
+				}
+			]
+		},
+		{
+			"name": "Subscriptions",
+			"item": [
+				{
+					"name": "Get User Subscription",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/user/subscription",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "subscription"]
+						},
+						"description": "Get current user's subscription plan. Requires authentication."
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "https://bidr.live",
+			"type": "string"
+		},
+		{
+			"key": "supabase_url",
+			"value": "https://xlpdgonjhspjdwutobgt.supabase.co",
+			"type": "string"
+		},
+		{
+			"key": "supabase_anon_key",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "refresh_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "reset_token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
+
+
